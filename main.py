@@ -1,24 +1,37 @@
 #!/usr/bin/env python3
-"""Best Excuse Wins — writes one original excuse for a missed deadline.
+"""Best Excuse Wins - one original excuse for a missed deadline.
 
-The line is a single sentence, kept tight on purpose: the joke is the
-loop — the excuse for missing the deadline is that the time went into
-apologising for missing the deadline.
+Writes the excuse to $OUTPUT_DIR/entry.txt (default /output/entry.txt).
+Stdlib only. Never deletes or recreates the output directory.
 """
 
 import os
-import sys
 
-LINE = "I missed the deadline because I spent all week writing an apology for missing the deadline."
+EXCUSE = (
+    "I missed the deadline because I spent all week writing "
+    "an apology for missing the deadline."
+)
 
 
-def main() -> int:
+def validate_entry(line):
+    """The excuse must be a single non-empty line of 1-140 characters."""
+    if not isinstance(line, str):
+        raise ValueError("entry must be a string")
+    if not line.strip():
+        raise ValueError("entry must not be only whitespace")
+    if "\n" in line or "\r" in line:
+        raise ValueError("entry must be a single line")
+    if not 1 <= len(line) <= 140:
+        raise ValueError("entry must be 1-140 characters")
+
+
+def main():
+    validate_entry(EXCUSE)
     output_dir = os.environ.get("OUTPUT_DIR", "/output")
-    path = os.path.join(output_dir, "entry.txt")
-    with open(path, "w", encoding="utf-8", newline="\n") as fh:
-        fh.write(LINE + "\n")
-    return 0
+    entry_path = os.path.join(output_dir, "entry.txt")
+    with open(entry_path, "w", encoding="utf-8") as f:
+        f.write(EXCUSE + "\n")
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    main()
